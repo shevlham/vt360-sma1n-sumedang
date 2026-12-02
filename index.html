@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Virtual Tour 360° SMAN 1 Sumedang - Denah Interaktif, Pemetaan Kamera Lengkap Lantai 1 & Lantai 2, dan Ruangan Spesial.">
+<title>Virtual Tour 360° SMAN 1 Sumedang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="pano"></div>
+
+<!-- Panel Daftar Ruangan & Navigasi Cepat -->
+<aside id="panel" aria-label="Daftar ruangan">
+  <div class="brand">
+    <div class="brand-title">
+      <span class="brand-logo">🏫</span>
+      <div>
+        <h1>SMAN 1 Sumedang</h1>
+        <p>Virtual Tour 360° &bull; Mapping Kamera</p>
+      </div>
+    </div>
+    <button id="hide" aria-label="Sembunyikan daftar" title="Tutup panel">✕</button>
+  </div>
+  
+  <div class="panel-search">
+    <input type="text" id="searchBox" placeholder="Cari titik / ruangan (mis. Masjid, 5.1, Lab)..." aria-label="Cari ruangan">
+    <button id="clearSearch" title="Hapus pencarian">✕</button>
+  </div>
+
+  <div class="panel-quick">
+    <button id="pQuickMap" class="p-btn-accent">🗺️ Buka Denah Interaktif</button>
+  </div>
+
+  <div id="list"></div>
+</aside>
+
+<button id="toggle" aria-label="Buka daftar ruangan" title="Buka menu ruangan">☰</button>
+
+<!-- Bar Alat Atas Kanan -->
+<div id="top">
+  <div class="tools">
+    <button id="bMap" class="active" title="Buka/Tutup Denah Interaktif" aria-label="Denah">🗺️</button>
+    <button id="bRot" title="Putar Otomatis" aria-label="Putar otomatis">⟳</button>
+    <button id="bIn" title="Zoom Masuk" aria-label="Zoom masuk">+</button>
+    <button id="bOut" title="Zoom Keluar" aria-label="Zoom keluar">−</button>
+    <button id="bFs" title="Layar Penuh" aria-label="Layar penuh">⛶</button>
+  </div>
+  <div id="compass" title="Arah Pandang"><div id="needle"></div></div>
+</div>
+
+<!-- Widget Denah Interaktif & Minimap -->
+<div id="minimap" class="on" aria-label="Denah Interaktif Sekolah">
+  <div class="map-header">
+    <div class="map-title-wrap">
+      <span class="map-icon">🗺️</span>
+      <div>
+        <h2 id="mapHeading">Denah SMAN 1 Sumedang</h2>
+        <span id="mapSub">Mapping Kamera 360°</span>
+      </div>
+    </div>
+    <div class="map-actions">
+      <button id="mapExpand" title="Perbesar / Perkecil Denah" aria-label="Ubah ukuran">⛶</button>
+      <button id="mapClose" title="Sembunyikan Denah" aria-label="Tutup denah">✕</button>
+    </div>
+  </div>
+
+  <!-- Tab Pemilihan Lantai & Kategori -->
+  <div class="map-tabs" role="tablist">
+    <button class="map-tab on" data-floor="1" role="tab">Lantai 1</button>
+    <button class="map-tab" data-floor="2" role="tab">Lantai 2</button>
+    <button class="map-tab map-tab-special" data-floor="special" role="tab">⭐ Ruang Spesial</button>
+  </div>
+
+  <!-- Area Kanvas Denah & Pin Kamera -->
+  <div id="mapViewport">
+    <div id="mapCanvas">
+      <img id="mapImg" src="assets/img/denah_lt1.png" alt="Denah SMAN 1 Sumedang" draggable="false">
+      <div id="mapPins"></div>
+    </div>
+  </div>
+
+  <!-- Legenda Denah -->
+  <div class="map-footer">
+    <div class="legend-item"><span class="leg-dot cur"></span> Posisi Anda</div>
+    <div class="legend-item"><span class="leg-dot cam"></span> Titik Kamera</div>
+    <div class="legend-item"><span class="leg-dot star">★</span> Ruang Spesial</div>
+  </div>
+</div>
+
+<!-- Tombol Cepat Buka Denah saat Minimap Tertutup -->
+<button id="mapMiniToggle" title="Buka Denah Sekolah">🗺️ Denah</button>
+
+<!-- D-Pad Kontrol Navigasi Virtual Tour -->
+<div id="dpad" aria-label="Navigasi arah">
+  <button data-d="forward" title="Maju (↑ / W)" aria-label="Maju">↑</button>
+  <button data-d="left" title="Belok Kiri (← / A)" aria-label="Belok kiri">←</button>
+  <button data-d="right" title="Belok Kanan (→ / D)" aria-label="Belok kanan">→</button>
+  <button data-d="back" title="Mundur (↓ / S)" aria-label="Mundur">↓</button>
+</div>
+
+<!-- Judul Ruangan & Info Lokasi Saat Ini -->
+<div id="title">
+  <div class="title-badge" id="tBadge">Lantai 1</div>
+  <b id="tName">Memuat Virtual Tour...</b>
+  <span id="tCat"></span>
+</div>
+
+<!-- Dialog Kartu Informasi (POI) -->
+<div id="card" role="dialog" aria-modal="true">
+  <button id="cClose" aria-label="Tutup">✕</button>
+  <div class="card-icon" id="cIcon">ℹ️</div>
+  <h3 id="cT"></h3>
+  <p id="cP"></p>
+</div>
+
+<!-- Toast Pesan / Koordinat -->
+<div id="toast"></div>
+
+<!-- Overlay Memuat -->
+<div id="loader">
+  <div class="loader-content">
+    <div class="loader-spinner"></div>
+    <b>Memuat Virtual Tour 360° SMAN 1 Sumedang...</b>
+    <p>Menyiapkan panorama & mapping kamera</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marzipano/0.10.2/marzipano.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
