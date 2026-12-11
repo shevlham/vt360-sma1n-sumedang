@@ -37,6 +37,45 @@ function getHeading(scene, viewYaw) {
   return normAngle(viewYaw - north);
 }
 
+/* -------------------------------------------------------------------------
+   KALIBRASI OTOMATIS PANAH DARI DENAH
+   yaw_panah = northDeg (yaw foto yang menghadap "atas denah")
+             + bearing (arah dari titik asal ke titik tujuan di denah)
+   ------------------------------------------------------------------------- */
+const D2R = PI / 180;
+const bearingDeg = (a, b) => Math.atan2(b[0] - a[0], -(b[1] - a[1])) / D2R;
+
+SCENES.forEach(s => {
+  s.northYaw = normAngle((s.northDeg || 0) * D2R);
+  s.yaw = s.northYaw;
+  s.links.forEach(l => {
+    const dest = byId[l.to];
+    const target = (l.via && WAYPOINTS[l.via]) || (dest && dest.pos) || s.pos;
+    l.bearing = bearingDeg(s.pos, target);              // arah jalan di denah (derajat)
+    const deg = (l.yawDeg !== undefined) ? l.yawDeg : s.northDeg + l.bearing;
+    l.yaw = normAngle(deg * D2R);
+  });
+  (s.info || []).forEach(p => { p.yaw = normAngle(((s.northDeg || 0) + (p.bearing || 0)) * D2R); });
+});
+
+// Ruangan interior tanpa link keluar tetap → pintu keluar kembali ke titik asal
+const entriesOf = id => SCENES.filter(x => x.links.some(l => l.to === id)).map(x => x.id);
+let prevId = null;
+
+// Arah kompas sejati (0 = Utara) dari heading relatif-denah
+const trueDeg = mapHeadingRad => ((mapHeadingRad / D2R + MAP_NORTH_DEG) % 360 + 360) % 360;
+const CARD = ["U", "TL", "T", "TG", "S", "BD", "B", "BL"];
+const cardinal = d => CARD[Math.round(d / 45) % 8];
+
+function updateCompass(s, viewYaw) {
+  const heading = getHeading(s, viewYaw);
+  const t = trueDeg(heading);
+  $("#needle").style.transform = `rotate(${-t}deg)`;
+  const lbl = $("#hdg");
+  if (lbl) lbl.textContent = `${cardinal(t)} ${Math.round(t)}°`;
+  updateActivePinRadar(heading);
+}
+
 /* =========================================================================
    FALLBACK PLACEHOLDER (JIKA FOTO BELUM ADA)
    ========================================================================= */
@@ -103,7 +142,21 @@ function linkEl(l) {
   b.innerHTML = `${iconHtml}<span class="lb">${l.label}</span>`;
   b.onclick = (e) => {
     e.stopPropagation();
-    go(l.to);
+    go(l.to, { via: l });
+  };
+  return b;
+}
+
+/* Tombol keluar ruangan interior: kembali ke titik asal pengunjung */
+function exitEl(s) {
+  const b = document.createElement("button");
+  b.className = "hs-link hs-exit";
+  b.setAttribute("aria-label", "Keluar ruangan");
+  b.innerHTML = `<span class="arr arr-exit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></span><span class="lb">Keluar Ruangan</span>`;
+  b.onclick = (e) => {
+    e.stopPropagation();
+    const back = (prevId && byId[prevId] && prevId !== s.id) ? prevId : entriesOf(s.id)[0];
+    if (back) go(back, { exitFrom: s });
   };
   return b;
 }
@@ -136,90 +189,150 @@ async function build(s) {
   const scene = viewer.createScene({ source, geometry, view });
   const hc = scene.hotspotContainer();
   
-  s.links.forEach(l => hc.createHotspot(linkEl(l), { yaw: l.yaw, pitch: l.pitch ?? 0.16 }));
+  s.links.forEach(l => hc.createHotspot(linkEl(l), { yaw: l.yaw, pitch: l.pitch ?? (l.stair ? 0.1 : 0.16) }));
+  if (s.exitDoorDeg !== undefined) hc.createHotspot(exitEl(s), { yaw: normAngle(s.exitDoorDeg * D2R), pitch: 0.14 });
   (s.info || []).forEach(p => hc.createHotspot(poiEl(p), { yaw: p.yaw, pitch: p.pitch }));
-  
+
   view.addEventListener("change", () => {
-    if (cur && cur.s === s) {
-      const heading = getHeading(s, view.yaw());
-      const deg = -heading * 180 / PI;
-      $("#needle").style.transform = `rotate(${deg}deg)`;
-      updateActivePinRadar(heading);
-    }
+    if (cur && cur.s === s) updateCompass(s, view.yaw());
   });
 
   return cache[s.id] = { s, scene, view };
 }
 
 /* =========================================================================
-   PINDAH RUANGAN (go)
+   ANIMASI KAMERA (tween) & TRANSISI SINEMATIK
    ========================================================================= */
-async function go(id, targetYaw) {
-  const s = byId[id];
-  if (!s) return;
-  
-  $("#loader").classList.remove("off");
-  const r = await build(s);
-  
-  let nextYaw;
-  if (targetYaw !== undefined && targetYaw !== null) {
-    nextYaw = targetYaw;
-  } else if (cur && cur.s) {
-    // Pertahankan orientasi perspektif pandangan (world heading) agar tidak tiba-tiba melihat ke belakang
-    const currentHeading = getHeading(cur.s, cur.view.yaw());
-    const destNorth = (s.northYaw !== undefined) ? s.northYaw : 0;
-    nextYaw = normAngle(currentHeading + destNorth);
-  } else {
-    nextYaw = (s.yaw || 0);
-  }
+const ease = {
+  inOut: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  out: t => 1 - Math.pow(1 - t, 3),
+  outExpo: t => t === 1 ? 1 : 1 - Math.pow(2, -10 * t)
+};
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  r.view.setParameters({ yaw: nextYaw, pitch: 0, fov: 1.35 });
-  r.scene.switchTo({ transitionDuration: 750 });
-  cur = r;
-  
-  // Update UI & badge
-  $("#card").classList.remove("on");
+function tweenView(view, to, ms, fn = ease.inOut) {
+  return new Promise(res => {
+    if (REDUCED || ms <= 0) { view.setParameters(to); return res(); }
+    const from = { yaw: view.yaw(), pitch: view.pitch(), fov: view.fov() };
+    const dYaw = to.yaw !== undefined ? normAngle(to.yaw - from.yaw) : 0;
+    const t0 = performance.now();
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / ms), e = fn(k);
+      const p = {};
+      if (to.yaw !== undefined) p.yaw = from.yaw + dYaw * e;
+      if (to.pitch !== undefined) p.pitch = from.pitch + (to.pitch - from.pitch) * e;
+      if (to.fov !== undefined) p.fov = from.fov + (to.fov - from.fov) * e;
+      view.setParameters(p);
+      k < 1 ? requestAnimationFrame(tick) : res();
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+// Cross-dissolve dengan kurva halus (dipakai Marzipano saat switchTo)
+function smoothFade(val, newScene) {
+  newScene.layer().setEffects({ opacity: ease.inOut(val) });
+}
+
+const BASE_FOV = 1.35;
+let busy = false;
+let slowTimer = null;
+
+function setTitle(s) {
+  const t = $("#title");
+  t.classList.remove("swap");
+  void t.offsetWidth;               // restart animasi
+  t.classList.add("swap");
   $("#tName").textContent = s.name;
   $("#tCat").textContent = CATS[s.cat] ? CATS[s.cat].name : "";
-  
   const badge = $("#tBadge");
-  if (s.isSpecial) {
-    badge.textContent = "⭐ RUANG SPESIAL";
-    badge.className = "title-badge special";
-  } else if (s.floor === 2) {
-    badge.textContent = "LANTAI 2";
-    badge.className = "title-badge lt2";
-  } else {
-    badge.textContent = "LANTAI 1";
-    badge.className = "title-badge lt1";
+  if (s.isSpecial) { badge.textContent = "⭐ RUANG SPESIAL"; badge.className = "title-badge special"; }
+  else if (s.floor === 2) { badge.textContent = "LANTAI 2"; badge.className = "title-badge lt2"; }
+  else { badge.textContent = "LANTAI 1"; badge.className = "title-badge lt1"; }
+}
+
+/* =========================================================================
+   PINDAH RUANGAN (go)
+   opts.via      : link yang diklik (untuk animasi "berjalan" ke arah panah)
+   opts.exitFrom : scene interior yang ditinggalkan
+   opts.instant  : tanpa animasi (pertama kali dibuka)
+   ========================================================================= */
+async function go(id, opts = {}) {
+  const s = byId[id];
+  if (!s || busy || (cur && cur.s.id === id)) return;
+  busy = true;
+
+  const loading = build(s);                      // mulai muat paralel dengan animasi
+  clearTimeout(slowTimer);
+  slowTimer = setTimeout(() => $("#miniLoad").classList.add("on"), 350);
+
+  // Arah datang (bearing di denah) → pengunjung tetap menghadap arah jalannya
+  let travel = null;
+  if (opts.via) travel = opts.via.bearing;
+  else if (opts.exitFrom && opts.exitFrom.pos && s.pos) travel = bearingDeg(opts.exitFrom.pos, s.pos);
+  else if (cur && cur.s.pos && s.pos && cur.s.id !== s.id) travel = bearingDeg(cur.s.pos, s.pos);
+
+  const anim = cur && !opts.instant && !REDUCED;
+  const kind = opts.via && opts.via.stair ? (opts.via.isUp ? "up" : "down") : "walk";
+
+  // FASE 1 — kamera menoleh ke arah panah lalu "melaju" (zoom-in)
+  if (anim) {
+    const aimYaw = opts.via ? opts.via.yaw : cur.view.yaw();
+    const aimPitch = kind === "up" ? -0.35 : kind === "down" ? 0.35 : 0.04;
+    document.body.classList.add("moving");
+    await tweenView(cur.view, { yaw: aimYaw, pitch: aimPitch }, 520, ease.inOut);
+    const warp = $("#warp");
+    warp.className = "on " + kind;
+    await tweenView(cur.view, { fov: 0.62 }, 420, t => t * t);
   }
 
-  // Update seleksi di sidebar
-  $$(".sc").forEach(b => b.classList.toggle("on", b.dataset.id === id));
-  
-  // Update tombol D-Pad
-  $$("#dpad button").forEach(b => {
-    b.disabled = s.links.length === 0;
-  });
-  
-  history.replaceState(null, "", "#" + id);
-  document.title = `${s.name} · Virtual Tour SMAN 1 Sumedang`;
-  const initialHeading = getHeading(s, nextYaw);
-  $("#needle").style.transform = `rotate(${-initialHeading * 180 / PI}deg)`;
-  
-  // Sinkronisasi Denah Interaktif
-  syncMinimapWithScene(s);
+  const r = await loading;
+  clearTimeout(slowTimer);
+  $("#miniLoad").classList.remove("on");
 
-  $("#loader").classList.add("off");
-  if (innerWidth < 760) $("#panel").classList.add("off");
-  
+  let nextYaw;
+  if (opts.targetYaw !== undefined) nextYaw = opts.targetYaw;
+  else if (travel !== null && !s.isSpecial) nextYaw = normAngle(s.northYaw + travel * D2R);
+  else if (s.exitDoorDeg !== undefined) nextYaw = normAngle(s.exitDoorDeg * D2R + PI); // masuk ruangan: membelakangi pintu
+  else if (travel !== null) nextYaw = normAngle(s.northYaw + travel * D2R);
+  else nextYaw = s.yaw || 0;
+
+  // FASE 2 — scene baru muncul dari zoom-in lalu "mendarat" perlahan
+  const startFov = anim ? 0.7 : (opts.instant ? 2.0 : BASE_FOV);
+  const startPitch = anim && kind === "up" ? 0.25 : anim && kind === "down" ? -0.25 : 0;
+  r.view.setParameters({ yaw: nextYaw, pitch: startPitch, fov: startFov });
+  r.scene.switchTo({ transitionDuration: anim ? 900 : (opts.instant ? 0 : 600), transitionUpdate: smoothFade });
+
+  if (cur && cur.s.id !== s.id) prevId = cur.s.id;
+  cur = r;
+  $("#card").classList.remove("on");
+  setTitle(s);
+  updateUI(s, nextYaw);
+
+  if (anim) setTimeout(() => { $("#warp").className = "fade"; document.body.classList.remove("moving"); }, 380);
+  if (!opts.instant) await tweenView(r.view, { fov: BASE_FOV, pitch: 0 }, anim ? 1250 : 700, ease.outExpo);
+  busy = false;
+
   // Preload tetangga
   s.links.forEach(l => byId[l.to] && build(byId[l.to]));
 }
 
+function updateUI(s, nextYaw) {
+  $$(".sc").forEach(b => b.classList.toggle("on", b.dataset.id === s.id));
+  $$("#dpad button").forEach(b => { b.disabled = s.links.length === 0 && s.exitDoorDeg === undefined; });
+  history.replaceState(null, "", "#" + s.id);
+  document.title = `${s.name} · Virtual Tour SMAN 1 Sumedang`;
+  syncMinimapWithScene(s);
+  updateCompass(s, nextYaw);
+  if (innerWidth < 760) $("#panel").classList.add("off");
+}
+
 /* Navigasi cerdas arah pandang (D-Pad & Keyboard) */
 function step(d) {
-  if (!cur || !cur.s.links || !cur.s.links.length) return;
+  if (!cur) return;
+  const cands = cur.s.links.map(l => ({ l, yaw: l.yaw }));
+  if (cur.s.exitDoorDeg !== undefined) cands.push({ exit: true, yaw: normAngle(cur.s.exitDoorDeg * D2R) });
+  if (!cands.length) return;
 
   // Prioritaskan link terdekat dengan arah pandang kamera saat ini
   const viewYaw = cur.view.yaw();
@@ -231,17 +344,29 @@ function step(d) {
 
   targetAngle = normAngle(targetAngle);
 
-  let bestLink = null;
-  let minDiff = Infinity;
-  cur.s.links.forEach(l => {
-    const diff = Math.abs(normAngle(l.yaw - targetAngle));
-    if (diff < minDiff) {
-      minDiff = diff;
-      bestLink = l;
-    }
+  // Hanya pilih tujuan yang benar-benar berada di sisi arah tombol (±70°)
+  let best = null, minDiff = Infinity;
+  cands.forEach(c => {
+    const diff = Math.abs(normAngle(c.yaw - targetAngle));
+    if (diff < minDiff) { minDiff = diff; best = c; }
   });
+  if (!best || minDiff > 70 * D2R) { toast(d === "forward" ? "Tidak ada jalan di depan — putar pandangan" : "Tidak ada jalan ke arah itu"); return; }
+  if (best.exit) return exitFromCurrent();
+  go(best.l.to, { via: best.l });
+}
 
-  if (bestLink) go(bestLink.to);
+function exitFromCurrent() {
+  const s = cur.s;
+  const back = (prevId && byId[prevId] && prevId !== s.id) ? prevId : entriesOf(s.id)[0];
+  if (back) go(back, { exitFrom: s });
+}
+
+function toast(html, ms = 2200) {
+  const el = $("#toast");
+  el.innerHTML = html;
+  el.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("on"), ms);
 }
 
 /* =========================================================================
@@ -516,10 +641,8 @@ function initControls() {
     const c = cur.view.screenToCoordinates({ x: e.clientX, y: e.clientY });
     const t = `yaw: ${c.yaw.toFixed(2)}, pitch: ${c.pitch.toFixed(2)}`;
     console.log(`[Shift+Click Coordinate] ${cur.s.id} -> ${t}`);
-    const el = $("#toast");
-    el.innerHTML = `📍 Koordinat: <b>${t}</b>`;
-    el.classList.add("on");
-    setTimeout(() => el.classList.remove("on"), 3500);
+    const hd = trueDeg(getHeading(cur.s, c.yaw));
+    toast(`📍 ${cur.s.id} → <b>${t}</b> · yawDeg: <b>${(c.yaw / D2R).toFixed(0)}</b> · kompas ${Math.round(hd)}°`, 4000);
   });
 }
 
@@ -530,6 +653,35 @@ initControls();
 initSidebar();
 initMinimap();
 
-// Jalankan dari URL hash atau scene pertama
+// Jalankan dari URL hash atau scene pertama, diawali animasi pembuka
 const startId = (location.hash.slice(1) in byId) ? location.hash.slice(1) : "1";
-go(startId);
+runIntro(go(startId, { instant: true }));
+
+/* =========================================================================
+   ANIMASI PEMBUKA: logo berputar → diam → bergeser, teks muncul → masuk tour
+   ========================================================================= */
+function runIntro(firstScene) {
+  const intro = $("#intro");
+  if (!intro) return;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const T = REDUCED ? { spin: 200, reveal: 300, hold: 600 } : { spin: 2300, reveal: 1300, hold: 1300 };
+  let skipped = false;
+  const done = async () => {
+    if (intro.classList.contains("out")) return;
+    await firstScene;
+    intro.classList.add("out");
+    document.body.classList.remove("intro-on");
+    if (cur) tweenView(cur.view, { fov: BASE_FOV, pitch: 0 }, REDUCED ? 0 : 2200, ease.outExpo);
+    setTimeout(() => intro.remove(), 1200);
+  };
+  $("#introSkip").onclick = () => { skipped = true; done(); };
+  (async () => {
+    document.body.classList.add("intro-on");
+    intro.classList.add("spin");
+    await wait(T.spin);
+    if (skipped) return;
+    intro.classList.add("reveal");
+    await wait(T.reveal + T.hold);
+    if (!skipped) done();
+  })();
+}

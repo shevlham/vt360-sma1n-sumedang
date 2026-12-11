@@ -7,6 +7,8 @@
 <title>Virtual Tour 360° SMAN 1 Sumedang</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/logo.png">
+<link rel="icon" type="image/png" href="assets/img/logo.png">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -16,7 +18,7 @@
 <aside id="panel" aria-label="Daftar ruangan">
   <div class="brand">
     <div class="brand-title">
-      <span class="brand-logo">🏫</span>
+      <img class="brand-logo" src="assets/img/logo.png" alt="Logo SMAN 1 Sumedang">
       <div>
         <h1>SMAN 1 Sumedang</h1>
         <p>Virtual Tour 360° &bull; Mapping Kamera</p>
@@ -48,7 +50,7 @@
     <button id="bOut" title="Zoom Keluar" aria-label="Zoom keluar">−</button>
     <button id="bFs" title="Layar Penuh" aria-label="Layar penuh">⛶</button>
   </div>
-  <div id="compass" title="Arah Pandang"><div id="needle"></div></div>
+  <div id="compass" title="Kompas (utara sejati)"><span class="cmp-n">U</span><div id="needle"></div><span id="hdg">—</span></div>
 </div>
 
 <!-- Widget Denah Interaktif & Minimap -->
@@ -119,13 +121,24 @@
 <!-- Toast Pesan / Koordinat -->
 <div id="toast"></div>
 
-<!-- Overlay Memuat -->
-<div id="loader">
-  <div class="loader-content">
-    <div class="loader-spinner"></div>
-    <b>Memuat Virtual Tour 360° SMAN 1 Sumedang...</b>
-    <p>Menyiapkan panorama & mapping kamera</p>
+<!-- Efek transisi antar titik -->
+<div id="warp"></div>
+
+<!-- Indikator memuat kecil (hanya jika foto lambat dimuat) -->
+<div id="miniLoad"><span class="ml-spin"></span>Memuat panorama…</div>
+
+<!-- Animasi pembuka -->
+<div id="intro" aria-label="Pembuka Virtual Tour">
+  <div class="intro-glow"></div>
+  <div class="intro-row">
+    <div class="intro-logo-wrap"><img id="introLogo" src="assets/img/logo.png" alt="Logo SMAN 1 Sumedang"></div>
+    <div class="intro-text">
+      <span class="l1">Virtual Tour 360°</span>
+      <span class="l2">SMAN 1 Sumedang</span>
+      <span class="l3">Acasana Dilah Ning Rahayu</span>
+    </div>
   </div>
+  <button id="introSkip" type="button">Lewati ›</button>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marzipano/0.10.2/marzipano.js"></script>
