@@ -376,40 +376,11 @@ const SCENES = [
     "label": "Jalan Raya Luar Gerbang (1)"
    },
    {
-    "to": "3",
-    "label": "Gerbang Utama Sekolah (3)"
-   }
-  ],
-  "info": []
- },
- {
-  "id": "3",
-  "name": "Titik 3 · Gerbang Utama Sekolah",
-  "code": "3",
-  "cat": "depan",
-  "floor": 1,
-  "image": "assets/panos/3.jpg",
-  "mapPos": {
-   "x": 66.1,
-   "y": 87.4,
-   "floor": 1
-  },
-  "northDeg": 168,
-  "pos": [
-   608,
-   1061
-  ],
-  "links": [
-   {
-    "to": "2",
-    "label": "Pintu Gerbang Luar (2)"
-   },
-   {
     "to": "4",
     "label": "Halaman Depan & Pos Satpam (4)"
    }
   ],
-  "info": [
+    "info": [
    {
     "icon": "🏫",
     "title": "Gerbang Utama",
@@ -417,7 +388,7 @@ const SCENES = [
     "bearing": 0,
     "pitch": -0.05
    }
-  ]
+  ],
  },
  {
   "id": "4",
@@ -570,7 +541,8 @@ const SCENES = [
    {
     "to": "labkom",
     "label": "⭐ Masuk Laboratorium Komputer (Lab Kom)",
-    "special": true
+    "special": true,
+    "pitch": -0.4
    }
   ],
   "info": []
@@ -1521,6 +1493,12 @@ const SCENES = [
    {
     "to": "8.5",
     "label": "Bordes & Puncak Tangga Barat Lt 2 (8.5)"
+   },
+    {
+    "to": "labkom",
+    "label": "⭐ Masuk Laboratorium Komputer (Lab Kom)",
+    "special": true,
+    "yawDeg" : 40
    }
   ],
   "info": []
