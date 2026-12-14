@@ -225,7 +225,7 @@ const SCENES = [
    167,
    780
   ],
-  "exitDoorDeg": -165,
+  "exitDoorDeg": -137,
   "links": [],
   "info": [
    {
@@ -421,6 +421,11 @@ const SCENES = [
     "to": "6",
     "label": "Halaman Depan Tengah (Lobi Utama) (6)",
     "yawDeg": 130
+   }, 
+   {
+    "to": "7",
+    "label": "Halaman Depan Barat (7)",
+    "yawDeg": 110
    }
   ],
   "info": [
@@ -479,7 +484,7 @@ const SCENES = [
    "y": 77.2,
    "floor": 1
   },
-  "northDeg": -10,
+  "northDeg": -3,
   "pos": [
    458,
    938
@@ -487,7 +492,9 @@ const SCENES = [
   "links": [
    {
     "to": "4",
-    "label": "Halaman Depan & Pos Satpam (4)"
+    "label": "Halaman Depan & Pos Satpam (4)",
+    "yawDeg": 135,
+    "pitch": -0.1
    },
    {
     "to": "5",
@@ -504,10 +511,10 @@ const SCENES = [
   ],
   "info": [
    {
-    "icon": "🏆",
+    "icon": "🏫",
     "title": "Gedung Utama SMAN 1 Sumedang",
     "text": "Gedung pusat administrasi pimpinan, Ruang Kepala Sekolah, dan pusat layanan terpadu.",
-    "bearing": 0,
+    "bearing": -2,
     "pitch": -0.05
    }
   ]
@@ -572,7 +579,8 @@ const SCENES = [
    },
    {
     "to": "5.2",
-    "label": "Koridor Depan R. Meeting & Multimedia (5.2)"
+    "label": "Koridor Depan R. Meeting & Multimedia (5.2)",
+    "yawDeg": 125 
    },
    {
     "to": "6.1",
@@ -601,17 +609,18 @@ const SCENES = [
   "links": [
    {
     "to": "5.1",
-    "label": "Koridor Depan R. TU & R. Kepsek (5.1)"
+    "label": "Koridor Depan R. TU & R. Kepsek (5.1)",
+    "yawDeg": 0
    },
    {
     "to": "5.3",
     "label": "Koridor Tangga Timur & Ruang 12-8 (5.3)",
-    "yawDeg": 205
+    "yawDeg": 227
    },
    {
     "to": "6.2",
     "label": "Selasar Depan Graha Adinira (6.2)",
-    "yawDeg": 110
+    "yawDeg": 102
    }
   ],
   "info": []
@@ -637,7 +646,8 @@ const SCENES = [
    {
     "to": "5.2",
     "label": "Koridor Depan R. Meeting & Multimedia (5.2)",
-    "yawDeg": -165
+    "yawDeg": -165,
+    "pitch": 0.3
    },
    {
     "to": "5.4",
@@ -653,7 +663,15 @@ const SCENES = [
     "yawDeg": -20
    }
   ],
-  "info": []
+  "info": [
+  {
+    "icon": "🚽",
+    "title": "Toilet",
+    "text": "Fasilitas sanitasi yang bersih dan nyaman, dilengkapi dengan area toilet pria dan wanita untuk menunjang kebutuhan seluruh warga sekolah.",
+    "bearing": 110,
+    "pitch": 0
+   }
+  ]
  },
  {
   "id": "5.4",
@@ -685,7 +703,9 @@ const SCENES = [
    {
     "to": "aula",
     "label": "⭐ Masuk Graha Adinira (Aula Serbaguna) (Aula)",
-    "special": true
+    "special": true,
+    "yawDeg": 235,
+    "pitch": -0.1
    }
   ],
   "info": []
@@ -746,7 +766,8 @@ const SCENES = [
   "links": [
    {
     "to": "5.5",
-    "label": "Koridor Samping Lapangan Timur (5.5)"
+    "label": "Koridor Samping Lapangan Timur (5.5)",
+    "yawDeg": 32
    },
    {
     "to": "5.7",
@@ -755,22 +776,14 @@ const SCENES = [
    {
     "to": "6.5",
     "label": "Koridor Depan Lab Kimia & Lapangan (6.5)"
-   },
-   {
-    "to": "8.13",
-    "label": "🪜 Naik ke Lantai 2 (8.13)",
-    "stair": true,
-    "isUp": true,
-    "via": "TANGGA_N",
-    "yawDeg": 220
    }
   ],
   "info": [
    {
-    "icon": "📖",
+    "icon": "📒",
     "title": "Perpustakaan Sekolah",
     "text": "Perpustakaan SMAN 1 Sumedang dengan koleksi buku pelajaran, fiksi, jurnal ilmiah, dan ruang baca nyaman.",
-    "bearing": 90,
+    "bearing": 12,
     "pitch": 0
    }
   ]
@@ -795,12 +808,13 @@ const SCENES = [
   "links": [
    {
     "to": "5.6",
-    "label": "Koridor Depan Perpustakaan (5.6)"
+    "label": "Koridor Depan Perpustakaan (5.6)",
+     "yawDeg": 100
    },
    {
     "to": "5.8",
     "label": "Selasar Samping R. Ambalan & WC Putra (5.8)",
-    "yawDeg": 20
+    "yawDeg": 16
    },
    {
     "to": "6.6",
@@ -812,7 +826,7 @@ const SCENES = [
     "stair": true,
     "isUp": true,
     "via": "TANGGA_E1",
-    "yawDeg": 130
+    "yawDeg": 128
    }
   ],
   "info": []
@@ -845,9 +859,16 @@ const SCENES = [
   "info": [
    {
     "icon": "🏕️",
-    "title": "Ruang Ambalan Pramuka & Kantin",
-    "text": "Area markas kegiatan Pramuka Gugus Depan SMAN 1 Sumedang dan akses menuju kantin sekolah.",
-    "bearing": 90,
+    "title": "Ruang Ambalan Pramuka",
+    "text": "Area markas kegiatan Pramuka Gugus Depan SMAN 1 Sumedang.",
+    "bearing": 92,
+    "pitch": -0.05
+   },
+    {
+    "icon": "🍽️",
+    "title": "Kantin",
+    "text": "akses menuju kantin sekolah.",
+    "bearing": 185,
     "pitch": -0.05
    }
   ]
@@ -864,7 +885,7 @@ const SCENES = [
    "y": 72,
    "floor": 1
   },
-  "northDeg": 35,
+  "northDeg": 60,
   "pos": [
    455,
    875
@@ -872,7 +893,8 @@ const SCENES = [
   "links": [
    {
     "to": "6",
-    "label": "Halaman Depan Tengah (Lobi Utama) (6)"
+    "label": "Halaman Depan Tengah (Lobi Utama) (6)",
+    "yawDeg": -115
    },
    {
     "to": "5.1",
@@ -884,7 +906,8 @@ const SCENES = [
    },
    {
     "to": "7.1",
-    "label": "Koridor Depan R. Guru & Tangga Barat (7.1)"
+    "label": "Koridor Depan R. Guru & Tangga Barat (7.1)",
+    "yawDeg": -25
    }
   ],
   "info": []
@@ -901,7 +924,7 @@ const SCENES = [
    "y": 66.8,
    "floor": 1
   },
-  "northDeg": 165,
+  "northDeg": 176,
   "pos": [
    457,
    812
@@ -909,7 +932,8 @@ const SCENES = [
   "links": [
    {
     "to": "5.2",
-    "label": "Koridor Depan R. Meeting & Multimedia (5.2)"
+    "label": "Koridor Depan R. Meeting & Multimedia (5.2)",
+    "yawDeg": -90
    },
    {
     "to": "6.1",
@@ -1067,19 +1091,20 @@ const SCENES = [
   "links": [
    {
     "to": "5.7",
-    "label": "Koridor Tengah Depan Ruang Arsip (6.4)",
+    "label": "Koridor Ujung Timur Lantai 1 (5.7)",
     "yawDeg": 55
    },
    {
     "to": "masjid",
     "label": "⭐ Masuk Masjid Nurul Ilmi (Masjid)",
     "special": true,
-    "yawDeg": -50 
+    "yawDeg": -75,
+    "pitch": -0.1
    },
    {
     "to": "7.8",
     "label": "Koridor Samping Masjid & Kelas 11-2 (7.8)",
-    "yawDeg": 230
+    "yawDeg": 235
    }
   ],
  },
@@ -1111,7 +1136,8 @@ const SCENES = [
    },
    {
     "to": "7.2",
-    "label": "Koridor Depan Ruang BK & Kelas (7.2)"
+    "label": "Koridor Depan Ruang BK & Kelas (7.2)",
+    "yawDeg": 70
    },
    {
     "to": "8.5",
@@ -1119,9 +1145,18 @@ const SCENES = [
     "stair": true,
     "isUp": true,
     "via": "TANGGA_W",
-    "yawDeg": 65
+    "yawDeg": 60
    }
   ],
+  "info": [
+   {
+    "icon": "📚",
+    "title": "Ruang Guru",
+    "text": "Ruang kerja khusus bagi para guru untuk melaksanakan aktivitas administrasi, mempersiapkan kegiatan pembelajaran, serta berkoordinasi. Dilengkapi meja dan kursi kerja, fasilitas penyimpanan dokumen, serta suasana yang nyaman dan kondusif untuk menunjang aktivitas profesional tenaga pendidik.",
+    "bearing": 210,
+    "pitch": -0.08
+   }
+  ]
  },
  {
   "id": "7.2",
@@ -1148,11 +1183,6 @@ const SCENES = [
    {
     "to": "7.3",
     "label": "Koridor Samping Graha Adinira Barat (7.3)"
-   },
-   {
-    "to": "ruangbk",
-    "label": "⭐ Masuk Ruang Bimbingan Konseling (BK)",
-    "special": true
    }
   ],
   "info": []
@@ -1169,7 +1199,7 @@ const SCENES = [
    "y": 55.4,
    "floor": 1
   },
-  "northDeg": 195,
+  "northDeg": 192,
   "pos": [
    265,
    722
@@ -1360,17 +1390,21 @@ const SCENES = [
     "label": "Koridor Depan Kelas 11-1 & 11-2 (7.7)"
    },
    {
-    "to": "masjid",
-    "label": "⭐ Masuk Masjid Nurul Ilmi (Masjid)",
-    "special": true,
-    "yawDeg": 30
-   },
-   {
     "to": "6.6",
-    "label": "Lorong Parkir Belakang & Masjid (6.6)"
+    "label": "Lorong Parkir Belakang & Masjid (6.6)",
+    "yawDeg": 40
+
    }
   ],
-  "info": []
+  "info": [
+   {
+    "icon": "🕌",
+    "title": "Masjid Nurul Ilmi SMAN 1 Sumedang",
+    "text": "Pusat kegiatan ibadah, kajian keislaman, shalat berjamaah, dan pembinaan karakter religius seluruh sivitas akademika SMAN 1 Sumedang.",
+    "bearing": 48,
+    "pitch": -0.08
+   }
+  ]
  },
  {
   "id": "8.1",
@@ -1393,11 +1427,12 @@ const SCENES = [
    {
     "to": "8.2",
     "label": "Koridor Balkon Depan Atas Ruang TU (8.2)",
-    "yawDeg": 155
+    "yawDeg": 171
    },
    {
     "to": "8.14",
-    "label": "Koridor Ruang Kelas 10-8 s/d 10-10 (8.14)"
+    "label": "Koridor Ruang Kelas 10-8 s/d 10-10 (8.14)",
+    "yawDeg": 325
    },
    {
     "to": "5.3",
@@ -1463,7 +1498,8 @@ const SCENES = [
    },
    {
     "to": "8.4",
-    "label": "Koridor Balkon Depan Atas Ruang Guru (8.4)"
+    "label": "Koridor Balkon Depan Atas Ruang Guru (8.4)",
+    "yawDeg": 74
    }
   ],
   "info": []
@@ -1488,7 +1524,8 @@ const SCENES = [
   "links": [
    {
     "to": "8.3",
-    "label": "Balkon Depan Tengah Lantai 2 (8.3)"
+    "label": "Balkon Depan Tengah Lantai 2 (8.3)",
+    "yawDeg": 275
    },
    {
     "to": "8.5",
@@ -1523,11 +1560,13 @@ const SCENES = [
   "links": [
    {
     "to": "8.4",
-    "label": "Koridor Balkon Depan Atas Ruang Guru (8.4)"
+    "label": "Koridor Balkon Depan Atas Ruang Guru (8.4)",
+    "yawDeg":304
    },
    {
     "to": "8.6",
-    "label": "Koridor Samping Aula Lantai 2 Barat (8.6)"
+    "label": "Koridor Samping Aula Lantai 2 Barat (8.6)",
+    "yawDeg":122
    },
    {
     "to": "7.1",
@@ -1535,13 +1574,15 @@ const SCENES = [
     "stair": true,
     "isUp": false,
     "via": "TANGGA_W",
-    "yawDeg": 40
+    "yawDeg": 34,
+    "pitch": 0.2
    },
    {
     "to": "ruangbk",
     "label": "⭐ Masuk Ruang Bimbingan Konseling (BK)",
     "special": true,
-    "yawDeg": 80
+    "yawDeg": 113,
+    "pitch": -0.15
    }
   ],
   "info": []
@@ -1566,7 +1607,8 @@ const SCENES = [
   "links": [
    {
     "to": "8.5",
-    "label": "Bordes & Puncak Tangga Barat Lt 2 (8.5)"
+    "label": "Bordes & Puncak Tangga Barat Lt 2 (8.5)",
+    "yawDeg": 250
    },
    {
     "to": "8.7",
@@ -1595,7 +1637,8 @@ const SCENES = [
   "links": [
    {
     "to": "8.6",
-    "label": "Koridor Samping Aula Lantai 2 Barat (8.6)"
+    "label": "Koridor Samping Aula Lantai 2 Barat (8.6)",
+    "yawDeg":208
    },
    {
     "to": "8.8",
@@ -1658,12 +1701,12 @@ const SCENES = [
    {
     "to": "8.10",
     "label": "Koridor Ruang Kelas 11-4 & 11-5 (8.10)",
-    "yawDeg": -40
+    "yawDeg": -18
    },
    {
     "to": "8.11",
     "label": "Balkon Tengah Atas Menghadap Lapangan (8.11)",
-    "yawDeg": 75
+    "yawDeg": 18
    },
   {
     "to": "7.7",
@@ -1727,11 +1770,13 @@ const SCENES = [
   "links": [
    {
     "to": "8.9",
-    "label": "Sudut Balkon Barat Laut Lantai 2 (8.9)"
+    "label": "Sudut Balkon Barat Laut Lantai 2 (8.9)",
+    "yawDeg":206
    },
    {
     "to": "8.12",
-    "label": "Sudut Balkon Timur Laut Lantai 2 (8.12)"
+    "label": "Sudut Balkon Timur Laut Lantai 2 (8.12)",
+    "yawDeg":23
    }
   ],
   "info": []
@@ -1756,7 +1801,8 @@ const SCENES = [
   "links": [
    {
     "to": "8.11",
-    "label": "Balkon Tengah Atas Menghadap Lapangan (8.11)"
+    "label": "Balkon Tengah Atas Menghadap Lapangan (8.11)",
+    "yawDeg":70
    },
    {
     "to": "8.13",
@@ -1768,7 +1814,7 @@ const SCENES = [
     "stair": true,
     "isUp": false,
     "via": "TANGGA_N",
-    "yawDeg": 120
+    "yawDeg": 95
    }
   ],
   "info": []
@@ -1793,11 +1839,13 @@ const SCENES = [
   "links": [
    {
     "to": "8.12",
-    "label": "Sudut Balkon Timur Laut Lantai 2 (8.12)"
+    "label": "Sudut Balkon Timur Laut Lantai 2 (8.12)",
+    "yawDeg":217
    },
    {
     "to": "8.14",
-    "label": "Koridor Ruang Kelas 10-8 s/d 10-10 (8.14)"
+    "label": "Koridor Ruang Kelas 10-8 s/d 10-10 (8.14)",
+    "yawDeg":32
    },
    {
     "to": "5.6",
@@ -1830,11 +1878,13 @@ const SCENES = [
   "links": [
    {
     "to": "8.13",
-    "label": "Koridor Kelas 10-5 s/d 10-7 (8.13)"
+    "label": "Koridor Kelas 10-5 s/d 10-7 (8.13)",
+    "yawDeg":82
    },
    {
     "to": "8.1",
-    "label": "Bordes & Puncak Tangga Timur Lt 2 (8.1)"
+    "label": "Bordes & Puncak Tangga Timur Lt 2 (8.1)",
+    "yawDeg":258
    }
   ],
   "info": []
