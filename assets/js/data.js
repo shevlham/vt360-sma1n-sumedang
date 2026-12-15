@@ -106,12 +106,12 @@ const SCENES = [
   "name": "Laboratorium Komputer",
   "code": "Lab Kom",
   "cat": "spesial",
-  "floor": 1,
+  "floor": 2,
   "image": "assets/panos/LAB_KOMPUTER.jpg",
   "mapPos": {
    "x": 14,
    "y": 77,
-   "floor": 1,
+   "floor": 2,
    "isSpecial": true
   },
   "isSpecial": true,
@@ -122,9 +122,10 @@ const SCENES = [
   ],
   "links": [
    {
-    "to": "7",
-    "label": "Halaman Depan Barat (R. Guru & Lab) (7)",
-    "yawDeg": -150
+    "to": "8.4",
+    "label": "Koridor Balkon Depan Atas Ruang Guru (8.4)",
+    "yawDeg": -138,
+    "pitch" : -0.1
    }
   ],
   "info": [
@@ -145,15 +146,15 @@ const SCENES = [
   ]
  },
  {
-  "id": "labipa",
-  "name": "Laboratorium IPA & Sains",
-  "code": "Lab IPA",
+  "id": "kelas2",
+  "name": "Ruang Kelas Siswa 2",
+  "code": "Kelas",
   "cat": "spesial",
   "floor": 1,
   "image": "assets/panos/labkelas.jpg",
   "mapPos": {
-   "x": 41,
-   "y": 36.2,
+   "x": 73,
+   "y": 70,
    "floor": 1,
    "isSpecial": true
   },
@@ -163,13 +164,13 @@ const SCENES = [
    530,
    417
   ],
-  "exitDoorDeg": -140,
+  "exitDoorDeg": -90,
   "links": [],
   "info": [
    {
-    "icon": "🔬",
-    "title": "Laboratorium IPA Terpadu",
-    "text": "Laboratorium untuk praktikum Fisika, Kimia, dan Biologi dengan meja peraga ergonomis, layar monitor, dan alat peraga sains mutakhir.",
+    "icon": "📚",
+    "title": "Ruang Kelas Modern",
+    "text": "Ruang belajar representatif dilengkapi papan tulis ganda, proyektor LCD, pendingin ruangan, ventilasi alami yang sejuk, dan meja kursi ergonomis.",
     "bearing": 0,
     "pitch": -0.05
    }
@@ -544,12 +545,6 @@ const SCENES = [
    {
     "to": "7.1",
     "label": "Koridor Depan R. Guru & Tangga Barat (7.1)"
-   },
-   {
-    "to": "labkom",
-    "label": "⭐ Masuk Laboratorium Komputer (Lab Kom)",
-    "special": true,
-    "pitch": -0.4
    }
   ],
   "info": []
@@ -621,6 +616,13 @@ const SCENES = [
     "to": "6.2",
     "label": "Selasar Depan Graha Adinira (6.2)",
     "yawDeg": 102
+   },
+    {
+    "to": "kelas2",
+    "label": "⭐ Masuk Ruang Kelas 2",
+    "special": true,
+    "yawDeg": -86,
+    "pitch": -0.1
    }
   ],
   "info": []
@@ -982,12 +984,6 @@ const SCENES = [
     "label": "⭐ Masuk Lapangan Upacara & Olahraga",
     "special": true,
     "yawDeg": 20
-   },
-   {
-    "to": "labipa",
-    "label": "⭐ Masuk Laboratorium IPA & Sains",
-    "special": true,
-    "yawDeg": 280
    }
   ],
   "info": []
@@ -1062,11 +1058,6 @@ const SCENES = [
     "label": "⭐ Masuk Lapangan Upacara & Olahraga",
     "special": true,
     "yawDeg": 320
-   },
-   {
-    "to": "labipa",
-    "label": "⭐ Masuk Laboratorium IPA & Sains",
-    "special": true
    }
   ],
   "info": []
@@ -1535,7 +1526,7 @@ const SCENES = [
     "to": "labkom",
     "label": "⭐ Masuk Laboratorium Komputer (Lab Kom)",
     "special": true,
-    "yawDeg" : 40
+    "yawDeg" : 123
    }
   ],
   "info": []
